@@ -44,21 +44,21 @@ function getInvoices() {
 
 			print '
 				<tr>
-					<td>'.$row["invoice"].'</td>
-					<td>'.$row["name"].'</td>
-				    <td>'.$row["invoice_date"].'</td>
-				    <td>'.$row["invoice_due_date"].'</td>
-				    <td>'.$row["invoice_type"].'</td>
+					<td>'.e((string)$row["invoice"]).'</td>
+					<td>'.e((string)$row["name"]).'</td>
+				    <td>'.e((string)$row["invoice_date"]).'</td>
+				    <td>'.e((string)$row["invoice_due_date"]).'</td>
+				    <td>'.e((string)$row["invoice_type"]).'</td>
 				';
 
 				if($row['status'] == "open"){
-					print '<td><span class="label label-info">'.$row['status'].'</span></td>';
+					print '<td><span class="label label-info">'.e((string)$row['status']).'</span></td>';
 				} elseif ($row['status'] == "paid"){
-					print '<td><span class="label label-success">'.$row['status'].'</span></td>';
+					print '<td><span class="label label-success">'.e((string)$row['status']).'</span></td>';
 				}
 
 			print '
-				    <td><a href="invoice-edit.php?id='.$row["invoice"].'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a href="./invoices/'.$row["invoice"].'.pdf" class="btn btn-info btn-xs" target="_blank"><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a> <a data-invoice-id="'.$row['invoice'].'" class="btn btn-danger btn-xs delete-invoice"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
+				    <td><a href="invoice-edit.php?id='.e((string)$row["invoice"]).'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a href="./invoices/'.e((string)$row["invoice"]).'.pdf" class="btn btn-info btn-xs" target="_blank"><span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a> <a data-invoice-id="'.e((string)$row['invoice']).'" class="btn btn-danger btn-xs delete-invoice"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
 			    </tr>
 			';
 
@@ -137,7 +137,7 @@ function popProductsList() {
 		echo '<select class="form-control item-select">';
 		while($row = $results->fetch_assoc()) {
 
-		    print '<option value="'.$row['product_price'].'">'.$row["product_name"].' - '.$row["product_desc"].'</option>';
+		    print '<option value="'.e((string)$row['product_price']).'">'.e((string)$row["product_name"]).' - '.e((string)$row["product_desc"]).'</option>';
 		}
 		echo '</select>';
 
@@ -187,10 +187,10 @@ function popCustomersList() {
 
 		    print '
 			    <tr>
-					<td>'.$row["name"].'</td>
-				    <td>'.$row["email"].'</td>
-				    <td>'.$row["phone"].'</td>
-				    <td><a href="#" class="btn btn-primary btn-xs customer-select" data-customer-name="'.$row['name'].'" data-customer-email="'.$row['email'].'" data-customer-phone="'.$row['phone'].'" data-customer-address-1="'.$row['address_1'].'" data-customer-address_2="'.$row['address_2'].'" data-customer-town="'.$row['town'].'" data-customer-county="'.$row['county'].'" data-customer-postcode="'.$row['postcode'].'" data-customer-name-ship="'.$row['name_ship'].'" data-customer-address-1-ship="'.$row['address_1_ship'].'" data-customer-address-2-ship="'.$row['address_2_ship'].'" data-customer-town-ship="'.$row['town_ship'].'" data-customer-county-ship="'.$row['county_ship'].'" data-customer-postcode-ship="'.$row['postcode_ship'].'">Select</a></td>
+					<td>'.e((string)$row["name"]).'</td>
+				    <td>'.e((string)$row["email"]).'</td>
+				    <td>'.e((string)$row["phone"]).'</td>
+				    <td><a href="#" class="btn btn-primary btn-xs customer-select" data-customer-name="'.e((string)$row['name']).'" data-customer-email="'.e((string)$row['email']).'" data-customer-phone="'.e((string)$row['phone']).'" data-customer-address-1="'.e((string)$row['address_1']).'" data-customer-address_2="'.e((string)$row['address_2']).'" data-customer-town="'.e((string)$row['town']).'" data-customer-county="'.e((string)$row['county']).'" data-customer-postcode="'.e((string)$row['postcode']).'" data-customer-name-ship="'.e((string)$row['name_ship']).'" data-customer-address-1-ship="'.e((string)$row['address_1_ship']).'" data-customer-address-2-ship="'.e((string)$row['address_2_ship']).'" data-customer-town-ship="'.e((string)$row['town_ship']).'" data-customer-county-ship="'.e((string)$row['county_ship']).'" data-customer-postcode-ship="'.e((string)$row['postcode_ship']).'">Select</a></td>
 			    </tr>
 		    ';
 		}
@@ -243,10 +243,10 @@ function getProducts() {
 
 		    print '
 			    <tr>
-					<td>'.$row["product_name"].'</td>
-				    <td>'.$row["product_desc"].'</td>
-				    <td>'.$row["product_price"].'</td>
-				    <td><a href="product-edit.php?id='.$row["product_id"].'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-product-id="'.$row['product_id'].'" class="btn btn-danger btn-xs delete-product"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
+					<td>'.e((string)$row["product_name"]).'</td>
+				    <td>'.e((string)$row["product_desc"]).'</td>
+				    <td>'.e((string)$row["product_price"]).'</td>
+				    <td><a href="product-edit.php?id='.e((string)$row["product_id"]).'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-product-id="'.e((string)$row['product_id']).'" class="btn btn-danger btn-xs delete-product"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
 			    </tr>
 		    ';
 		}
@@ -299,11 +299,11 @@ function getUsers() {
 
 		    print '
 			    <tr>
-			    	<td>'.$row['name'].'</td>
-					<td>'.$row["username"].'</td>
-				    <td>'.$row["email"].'</td>
-				    <td>'.$row["phone"].'</td>
-				    <td><a href="user-edit.php?id='.$row["id"].'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-user-id="'.$row['id'].'" class="btn btn-danger btn-xs delete-user"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
+			    	<td>'.e((string)$row['name']).'</td>
+					<td>'.e((string)$row["username"]).'</td>
+				    <td>'.e((string)$row["email"]).'</td>
+				    <td>'.e((string)$row["phone"]).'</td>
+				    <td><a href="user-edit.php?id='.e((string)$row["id"]).'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-user-id="'.e((string)$row['id']).'" class="btn btn-danger btn-xs delete-user"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
 			    </tr>
 		    ';
 		}
@@ -355,10 +355,10 @@ function getCustomers() {
 
 		    print '
 			    <tr>
-					<td>'.$row["name"].'</td>
-				    <td>'.$row["email"].'</td>
-				    <td>'.$row["phone"].'</td>
-				    <td><a href="customer-edit.php?id='.$row["id"].'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-customer-id="'.$row['id'].'" class="btn btn-danger btn-xs delete-customer"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
+					<td>'.e((string)$row["name"]).'</td>
+				    <td>'.e((string)$row["email"]).'</td>
+				    <td>'.e((string)$row["phone"]).'</td>
+				    <td><a href="customer-edit.php?id='.e((string)$row["id"]).'" class="btn btn-primary btn-xs"><span class="glyphicon glyphicon-edit" aria-hidden="true"></span></a> <a data-customer-id="'.e((string)$row['id']).'" class="btn btn-danger btn-xs delete-customer"><span class="glyphicon glyphicon-trash" aria-hidden="true"></span></a></td>
 			    </tr>
 		    ';
 		}
