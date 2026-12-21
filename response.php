@@ -1,17 +1,27 @@
 <?php
 
 
-include_once('includes/config.php');
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/security.php';
 
-// show PHP errors
-ini_set('display_errors', 1);
-
-// output any connection error
-if ($mysqli->connect_error) {
-    die('Error : ('. $mysqli->connect_errno .') '. $mysqli->connect_error);
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+$action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+if ($action === '') {
+    http_response_code(400);
+    echo json_encode(['status' => 'Error', 'message' => 'Invalid request.']);
+    exit;
 }
-
-$action = isset($_POST['action']) ? $_POST['action'] : "";
+if ($mysqli->connect_error) {
+    error_log('E-billing database connection failed: ' . $mysqli->connect_error);
+    http_response_code(503);
+    echo json_encode(['status' => 'Error', 'message' => 'Service temporarily unavailable.']);
+    exit;
+}
+if ($action !== 'login') {
+    require_login();
+    require_csrf();
+}
 
 if ($action == 'email_invoice'){
 
@@ -895,48 +905,53 @@ if($action == 'delete_product') {
 
 }
 
-// Login to system
-if($action == 'login') {
-
-	// output any connection error
-	if ($mysqli->connect_error) {
-	    die('Error : ('. $mysqli->connect_errno .') '. $mysqli->connect_error);
-	}
-
-	session_start();
-
-    extract($_POST);
-
-    $username = mysqli_real_escape_string($mysqli,$_POST['username']);
-    $pass_encrypt = md5(mysqli_real_escape_string($mysqli,$_POST['password']));
-
-    $query = "SELECT * FROM `users` WHERE username='$username' AND `password` = '$pass_encrypt'";
-
-    $results = mysqli_query($mysqli,$query) or die (mysqli_error());
-    $count = mysqli_num_rows($results);
-
-    if($count!="") {
-		$row = $results->fetch_assoc();
-
-		$_SESSION['login_username'] = $row['username'];
-
-		// processing remember me option and setting cookie with long expiry date
-		if (isset($_POST['remember'])) {	
-			session_set_cookie_params('604800'); //one week (value in seconds)
-			session_regenerate_id(true);
-		}  
-		
-		echo json_encode(array(
-			'status' => 'Success',
-			'message'=> 'Login was a success! Transfering you to the system now, hold tight!'
-		));
-    } else {
-    	echo json_encode(array(
-	    	'status' => 'Error',
-	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'Login incorrect, does not exist or simply a problem! Try again!'
-	    ));
+// Login to system. Legacy MD5 hashes are upgraded after successful verification.
+if ($action === 'login') {
+    header('Content-Type: application/json; charset=utf-8');
+    require_once __DIR__ . '/includes/security.php';
+    $username = trim((string)($_POST['username'] ?? ''));
+    $password = (string)($_POST['password'] ?? '');
+    if ($username === '' || $password === '' || strlen($username) > 100 || strlen($password) > 4096) {
+        http_response_code(400);
+        echo json_encode(['status' => 'Error', 'message' => 'Enter a valid username and password.']);
+        exit;
     }
+    $stmt = $mysqli->prepare('SELECT id, username, password FROM users WHERE username = ? LIMIT 1');
+    if (!$stmt) {
+        error_log('E-billing login query failed: ' . $mysqli->error);
+        http_response_code(500);
+        echo json_encode(['status' => 'Error', 'message' => 'Unable to sign in right now.']);
+        exit;
+    }
+    $stmt->bind_param('s', $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+    $stored = is_array($row) ? (string)$row['password'] : '';
+    $legacyMd5 = preg_match('/^[a-f0-9]{32}$/i', $stored) === 1;
+    $valid = $stored !== '' && (password_verify($password, $stored) ||
+        ($legacyMd5 && hash_equals(strtolower($stored), md5($password))));
+    if (!$valid) {
+        http_response_code(401);
+        echo json_encode(['status' => 'Error', 'message' => 'Invalid username or password.']);
+        exit;
+    }
+    if ($legacyMd5 || password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $update = $mysqli->prepare('UPDATE users SET password = ? WHERE id = ?');
+        if ($update) {
+            $id = (int)$row['id'];
+            $update->bind_param('si', $hash, $id);
+            $update->execute();
+            $update->close();
+        }
+    }
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int)$row['id'];
+    $_SESSION['login_username'] = (string)$row['username'];
+    echo json_encode(['status' => 'Success', 'message' => 'Login successful.']);
+    exit;
 }
 
 // Adding new product
@@ -1026,7 +1041,7 @@ if($action == 'add_user') {
 	  trigger_error('Wrong SQL: ' . $query . ' Error: ' . $mysqli->error, E_USER_ERROR);
 	}
 
-	$user_password = md5($user_password);
+	$user_password = password_hash((string)$user_password, PASSWORD_DEFAULT);
 	/* Bind parameters. TYpes: s = string, i = integer, d = double,  b = blob */
 	$stmt->bind_param('sssss',$user_name,$user_username,$user_email,$user_phone,$user_password);
 
@@ -1100,7 +1115,7 @@ if($action == 'update_user') {
 			$name,$username,$email,$phone,$getID
 		);
 	} else {
-		$password = md5($password);
+		$password = password_hash((string)$password, PASSWORD_DEFAULT);
 		/* Bind parameters. TYpes: s = string, i = integer, d = double,  b = blob */
 		$stmt->bind_param(
 			'ssssss',
