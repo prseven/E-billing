@@ -99,5 +99,5 @@
 		</div>
 
 		<div class="top-buttons btn-group float-right">
-			<p class="user">Hey, <?php echo $_SESSION['login_username']; ?></p>
+			<p class="user">Hey, <?php echo e((string)($_SESSION['login_username'] ?? '')); ?></p>
 		</div>
