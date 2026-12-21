@@ -48,6 +48,7 @@ eb_define('CURRENCY', eb_env('EBILLING_CURRENCY', 'INR'));
 eb_define('TIMEZONE', eb_env('EBILLING_TIMEZONE', 'Asia/Kolkata'));
 eb_define('DATE_FORMAT', eb_env('EBILLING_DATE_FORMAT', 'DD/MM/YYYY'));
 eb_define('INVOICE_INITIAL_VALUE', (int)eb_env('EBILLING_INVOICE_INITIAL_VALUE', '1'));
+eb_define('INVOICE_PREFIX', eb_env('EBILLING_INVOICE_PREFIX', ''));
 eb_define('INVOICE_THEME', eb_env('EBILLING_INVOICE_THEME', '#2A3F54'));
 eb_define('ENABLE_VAT', filter_var(eb_env('EBILLING_ENABLE_VAT', 'false'), FILTER_VALIDATE_BOOLEAN));
 eb_define('VAT_RATE', (float)eb_env('EBILLING_VAT_RATE', '0'));
