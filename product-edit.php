@@ -4,7 +4,8 @@
 include('header.php');
 include('functions.php');
 
-$getID = $_GET['id'];
+$getID = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$getID || $getID < 1) { http_response_code(400); exit('Invalid product identifier.'); }
 
 // Connect to the database
 $mysqli = new mysqli(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE_NAME);
@@ -14,10 +15,10 @@ if ($mysqli->connect_error) {
 	die('Error : ('.$mysqli->connect_errno .') '. $mysqli->connect_error);
 }
 
-// the query
-$query = "SELECT * FROM products WHERE product_id = '" . $mysqli->real_escape_string($getID) . "'";
-
-$result = mysqli_query($mysqli, $query);
+$stmt = $mysqli->prepare('SELECT product_name, product_desc, product_price FROM products WHERE product_id = ?');
+$stmt->bind_param('i', $getID);
+$stmt->execute();
+$result = $stmt->get_result();
 
 // mysqli select query
 if($result) {
@@ -29,6 +30,7 @@ if($result) {
 }
 
 /* close connection */
+if (isset($stmt)) { $stmt->close(); }
 $mysqli->close();
 
 ?>
@@ -45,23 +47,23 @@ $mysqli->close();
 	<div class="col-xs-12">
 		<div class="panel panel-default">
 			<div class="panel-heading">
-				<h4>Editing Product (<?php echo $getID; ?>)</h4>
+				<h4>Editing Product (<?php echo e((string)($getID ?? '')); ?>)</h4>
 			</div>
 			<div class="panel-body form-group form-group-sm">
 				<form method="post" id="update_product">
 					<input type="hidden" name="action" value="update_product">
-					<input type="hidden" name="id" value="<?php echo $getID; ?>">
+					<input type="hidden" name="id" value="<?php echo e((string)($getID ?? '')); ?>">
 					<div class="row">
 						<div class="col-xs-4">
-							<input type="text" class="form-control required" name="product_name" placeholder="Enter product name" value="<?php echo $product_name; ?>">
+							<input type="text" class="form-control required" name="product_name" placeholder="Enter product name" value="<?php echo e((string)($product_name ?? '')); ?>">
 						</div>
 						<div class="col-xs-4">
-							<input type="text" class="form-control required" name="product_desc" placeholder="Enter product description" value="<?php echo $product_desc; ?>">
+							<input type="text" class="form-control required" name="product_desc" placeholder="Enter product description" value="<?php echo e((string)($product_desc ?? '')); ?>">
 						</div>
 						<div class="col-xs-4">
 							<div class="input-group">
 								<span class="input-group-addon"><?php echo CURRENCY ?></span>
-								<input type="text" name="product_price" class="form-control required" placeholder="0.00" aria-describedby="sizing-addon1" value="<?php echo $product_price; ?>">
+								<input type="text" name="product_price" class="form-control required" placeholder="0.00" aria-describedby="sizing-addon1" value="<?php echo e((string)($product_price ?? '')); ?>">
 							</div>
 						</div>
 					</div>
