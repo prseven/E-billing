@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/includes/config.local.php
+/includes/config.production.php
+/vendor/
+/invoices/*.pdf
+/downloads/*
+!/downloads/.gitkeep
+*.log
+.DS_Store
