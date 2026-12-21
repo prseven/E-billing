@@ -22,6 +22,16 @@ if ($action !== 'login') {
     require_login();
     require_csrf();
 }
+if (in_array($action, ['add_user', 'update_user', 'delete_user'], true)) {
+    require_admin();
+}
+if (in_array($action, ['create_invoice', 'update_invoice', 'delete_invoice', 'email_invoice', 'download_csv'], true)) {
+    // These legacy workflows are intentionally disabled until their SQL, file,
+    // ownership and server-side calculation paths are replaced and tested.
+    http_response_code(503);
+    echo json_encode(['status' => 'Error', 'message' => 'This workflow is temporarily disabled while a secure replacement is completed.']);
+    exit;
+}
 
 if ($action == 'email_invoice'){
 
@@ -916,7 +926,7 @@ if ($action === 'login') {
         echo json_encode(['status' => 'Error', 'message' => 'Enter a valid username and password.']);
         exit;
     }
-    $stmt = $mysqli->prepare('SELECT id, username, password FROM users WHERE username = ? LIMIT 1');
+    $stmt = $mysqli->prepare('SELECT id, username, password, role FROM users WHERE username = ? LIMIT 1');
     if (!$stmt) {
         error_log('E-billing login query failed: ' . $mysqli->error);
         http_response_code(500);
@@ -950,6 +960,7 @@ if ($action === 'login') {
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int)$row['id'];
     $_SESSION['login_username'] = (string)$row['username'];
+    $_SESSION['user_role'] = (string)($row['role'] ?? 'staff');
     echo json_encode(['status' => 'Success', 'message' => 'Login successful.']);
     exit;
 }
