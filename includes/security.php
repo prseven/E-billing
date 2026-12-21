@@ -58,3 +58,13 @@ function require_csrf(): void
         exit;
     }
 }
+
+function require_admin(): void
+{
+    if (($_SESSION['user_role'] ?? 'staff') !== 'admin') {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'Error', 'message' => 'Administrator permission required.']);
+        exit;
+    }
+}
