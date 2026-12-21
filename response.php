@@ -1030,7 +1030,10 @@ if($action == 'add_user') {
 	$user_username = $_POST['username'];
 	$user_email = $_POST['email'];
 	$user_phone = $_POST['phone'];
-	$user_password = $_POST['password'];
+	$user_password = (string)($_POST['password'] ?? '');
+	if (strlen($user_password) < 16 || strlen($user_password) > 4096) {
+		http_response_code(400); echo json_encode(['status'=>'Error','message'=>'Password must be at least 16 characters.']); exit;
+	}
 
 	//our insert query query
 	$query  = "INSERT INTO users
@@ -1096,7 +1099,10 @@ if($action == 'update_user') {
 	$username = $_POST['username']; // username
 	$email = $_POST['email']; // email
 	$phone = $_POST['phone']; // phone
-	$password = $_POST['password']; // password
+	$password = (string)($_POST['password'] ?? ''); // password
+	if ($password !== '' && (strlen($password) < 16 || strlen($password) > 4096)) {
+		http_response_code(400); echo json_encode(['status'=>'Error','message'=>'New password must be at least 16 characters.']); exit;
+	}
 
 	if($password == ''){
 		// the query
