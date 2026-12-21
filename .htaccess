@@ -12,6 +12,11 @@ ServerSignature Off
   Require all denied
 </FilesMatch>
 
+# Keep generated invoices and exports out of public direct access until authenticated handlers exist.
+RewriteEngine On
+RewriteRule ^(invoices|downloads)(/|$) - [F,L,NC]
+
+
 # Enforce HTTPS only after the hosting provider has issued and enabled a valid
 # certificate. Uncomment on production:
 # RewriteEngine On
