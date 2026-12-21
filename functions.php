@@ -12,7 +12,9 @@ function getInvoices() {
 
 	// output any connection error
 	if ($mysqli->connect_error) {
-		die('Error : ('.$mysqli->connect_errno .') '. $mysqli->connect_error);
+		error_log('E-billing database connection failed: ' . $mysqli->connect_error);
+		http_response_code(503);
+		exit('Service temporarily unavailable.');
 	}
 
 	// the query
