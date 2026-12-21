@@ -119,5 +119,4 @@ CREATE TABLE IF NOT EXISTS `users` (
   UNIQUE KEY `uq_users_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=17 ;
 
-INSERT INTO `users` (`id`, `name`, `username`, `email`, `phone`, `password`) VALUES
-(1, 'Abhi Raj', 'admin', 'admin@abhishekraj.info', '', '21232f297a57a5a743894a0e4a801fc3')
+-- No default account is created. Provision the first administrator securely after installation.
