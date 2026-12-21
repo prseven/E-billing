@@ -8,17 +8,16 @@ ServerSignature Off
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
-<FilesMatch "^(\.env|composer\.(json|lock)|setup\.sql|README\.md)$">
+# Never expose configuration, source archives, database dumps or project metadata.
+<FilesMatch "(^\.env|\.sql$|\.zip$|\.log$|^composer\.(json|lock)$|^README)">
   Require all denied
 </FilesMatch>
 
-# Keep generated invoices and exports out of public direct access until authenticated handlers exist.
 RewriteEngine On
+# Generated invoice PDFs and exports must only be served by authenticated handlers.
 RewriteRule ^(invoices|downloads)(/|$) - [F,L,NC]
-
 
 # Enforce HTTPS only after the hosting provider has issued and enabled a valid
 # certificate. Uncomment on production:
-# RewriteEngine On
 # RewriteCond %{HTTPS} !=on
 # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
