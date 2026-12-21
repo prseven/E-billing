@@ -12,6 +12,12 @@ if ($action === '') {
     echo json_encode(['status' => 'Error', 'message' => 'Invalid request.']);
     exit;
 }
+$allowedActions = ['login', 'create_customer', 'create_invoice', 'delete_invoice', 'update_customer', 'update_product', 'update_invoice', 'delete_product', 'add_product', 'add_user', 'update_user', 'delete_user', 'delete_customer', 'email_invoice', 'download_csv'];
+if (!in_array($action, $allowedActions, true)) {
+    http_response_code(400);
+    echo json_encode(['status' => 'Error', 'message' => 'Unsupported action.']);
+    exit;
+}
 if ($mysqli->connect_error) {
     error_log('E-billing database connection failed: ' . $mysqli->connect_error);
     http_response_code(503);
