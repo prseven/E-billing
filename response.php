@@ -136,7 +136,7 @@ if ($action == 'download_csv'){
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -227,7 +227,7 @@ if ($action == 'create_customer'){
 			'status' => 'Error',
 			'message' => 'There has been an error, please try again.'
 			// debug
-			//'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+			//'message' => 'There has been an error. Please try again.'
 		));
 	}
 
@@ -451,7 +451,7 @@ if ($action == 'create_invoice'){
 			'status' => 'Error',
 			'message' => 'There has been an error, please try again.'
 			// debug
-			//'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+			//'message' => 'There has been an error. Please try again.'
 		));
 	}
 
@@ -489,7 +489,7 @@ if($action == 'delete_invoice') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -574,7 +574,7 @@ if($action == 'update_customer') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -630,7 +630,7 @@ if($action == 'update_product') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -868,7 +868,7 @@ if($action == 'update_invoice') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -912,7 +912,7 @@ if($action == 'delete_product') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -1015,7 +1015,7 @@ if($action == 'add_product') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -1077,7 +1077,7 @@ if($action == 'add_user') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -1159,7 +1159,7 @@ if($action == 'update_user') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -1202,7 +1202,7 @@ if($action == 'delete_user') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
@@ -1245,7 +1245,7 @@ if($action == 'delete_customer') {
 	    echo json_encode(array(
 	    	'status' => 'Error',
 	    	//'message'=> 'There has been an error, please try again.'
-	    	'message' => 'There has been an error, please try again.<pre>'.$mysqli->error.'</pre><pre>'.$query.'</pre>'
+	    	'message' => 'There has been an error. Please try again.'
 	    ));
 	}
 
