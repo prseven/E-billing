@@ -18,6 +18,26 @@
 	<script src="js/bootstrap.datetime.js"></script>
 	<script src="js/bootstrap.password.js"></script>
 	<script src="js/scripts.js"></script>
+    <script>
+    (function ($) {
+      if (!$ || !$.ajaxPrefilter) return;
+      $.ajaxPrefilter(function (options) {
+        var token = document.querySelector('meta[name="csrf-token"]');
+        if (!token || !token.content || options.type === 'GET' || options.type === 'HEAD') return;
+        if (options.data instanceof FormData) {
+          if (!options.data.has('csrf_token')) options.data.append('csrf_token', token.content);
+        } else if (typeof options.data === 'string') {
+          if (options.data.indexOf('csrf_token=') === -1) {
+            options.data += (options.data ? '&' : '') + 'csrf_token=' + encodeURIComponent(token.content);
+          }
+        } else if (options.data && typeof options.data === 'object') {
+          options.data.csrf_token = token.content;
+        } else {
+          options.data = 'csrf_token=' + encodeURIComponent(token.content);
+        }
+      });
+    })(window.jQuery);
+    </script>
 	
 	<!-- AdminLTE App -->
 	<script src="dist/js/app.min.js"></script>
@@ -79,5 +99,5 @@
 		</div>
 
 		<div class="top-buttons btn-group float-right">
-			<p class="user">Hey, <?php echo $_SESSION['login_username']; ?></p>
+			<p class="user">Hey, <?php echo e((string)($_SESSION['login_username'] ?? '')); ?></p>
 		</div>

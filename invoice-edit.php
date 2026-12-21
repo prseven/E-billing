@@ -4,24 +4,23 @@
 include('header.php');
 include('functions.php');
 
-$getID = $_GET['id'];
+$getID = trim((string)($_GET['id'] ?? ''));
+if ($getID === '' || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $getID)) { http_response_code(400); exit('Invalid invoice identifier.'); }
 
 // Connect to the database
 $mysqli = new mysqli(DATABASE_HOST, DATABASE_USER, DATABASE_PASS, DATABASE_NAME);
 
 // output any connection error
 if ($mysqli->connect_error) {
-	die('Error : ('.$mysqli->connect_errno .') '. $mysqli->connect_error);
+	error_log('E-billing database connection failed: ' . $mysqli->connect_error);
+		http_response_code(503);
+		exit('Service temporarily unavailable.');
 }
 
-// the query
-$query = "SELECT p.*, i.*, c.*
-			FROM invoice_items p 
-			JOIN invoices i ON i.invoice = p.invoice
-			JOIN customers c ON c.invoice = i.invoice
-			WHERE p.invoice = '" . $mysqli->real_escape_string($getID) . "'";
-
-$result = mysqli_query($mysqli, $query);
+$stmt = $mysqli->prepare('SELECT p.*, i.*, c.* FROM invoice_items p JOIN invoices i ON i.invoice = p.invoice JOIN customers c ON c.invoice = i.invoice WHERE p.invoice = ?');
+$stmt->bind_param('s', $getID);
+$stmt->execute();
+$result = $stmt->get_result();
 
 // mysqli select query
 if($result) {
@@ -60,11 +59,12 @@ if($result) {
 }
 
 /* close connection */
+if (isset($stmt)) { $stmt->close(); }
 $mysqli->close();
 
 ?>
 
-		<h1>Edit Invoice (<?php echo $getID; ?>)</h1>
+		<h1>Edit Invoice (<?php echo e((string)($getID ?? '')); ?>)</h1>
 		<hr>
 
 		<div id="response" class="alert alert-success" style="display:none;">
@@ -74,11 +74,11 @@ $mysqli->close();
 
 		<form method="post" id="update_invoice">
 			<input type="hidden" name="action" value="update_invoice">
-			<input type="hidden" name="update_id" value="<?php echo $getID; ?>">
+			<input type="hidden" name="update_id" value="<?php echo e((string)($getID ?? '')); ?>">
 
 			<div class="row">
 				<div class="col-xs-12">
-					<textarea name="custom_email" id="custom_email" class="custom_email_textarea" placeholder="Enter a custom email message here if you wish to override the default invoice type email message."><?php echo $custom_email; ?></textarea>
+					<textarea name="custom_email" id="custom_email" class="custom_email_textarea" placeholder="Enter a custom email message here if you wish to override the default invoice type email message."><?php echo e((string)($custom_email ?? '')); ?></textarea>
 				</div>
 			</div>
 
@@ -110,7 +110,7 @@ $mysqli->close();
 					<div class="col-xs-4 no-padding-right">
 				        <div class="form-group">
 				            <div class="input-group date" id="invoice_date">
-				                <input type="text" class="form-control required" name="invoice_date" placeholder="Select invoice date" data-date-format="<?php echo DATE_FORMAT ?>" value="<?php echo $invoice_date; ?>" />
+				                <input type="text" class="form-control required" name="invoice_date" placeholder="Select invoice date" data-date-format="<?php echo DATE_FORMAT ?>" value="<?php echo e((string)($invoice_date ?? '')); ?>" />
 				                <span class="input-group-addon">
 				                    <span class="glyphicon glyphicon-calendar"></span>
 				                </span>
@@ -120,7 +120,7 @@ $mysqli->close();
 				    <div class="col-xs-4">
 				        <div class="form-group">
 				            <div class="input-group date" id="invoice_due_date">
-				                <input type="text" class="form-control required" name="invoice_due_date" placeholder="Select due date" data-date-format="<?php echo DATE_FORMAT ?>" value="<?php echo $invoice_due_date; ?>" />
+				                <input type="text" class="form-control required" name="invoice_due_date" placeholder="Select due date" data-date-format="<?php echo DATE_FORMAT ?>" value="<?php echo e((string)($invoice_due_date ?? '')); ?>" />
 				                <span class="input-group-addon">
 				                    <span class="glyphicon glyphicon-calendar"></span>
 				                </span>
@@ -129,7 +129,7 @@ $mysqli->close();
 				    </div>
 					<div class="input-group col-xs-4 float-right">
 						<span class="input-group-addon">#<?php echo INVOICE_PREFIX ?></span>
-						<input type="text" name="invoice_id" id="invoice_id" class="form-control required" placeholder="Invoice Number" aria-describedby="sizing-addon1" value="<?php echo $getID; ?>">
+						<input type="text" name="invoice_id" id="invoice_id" class="form-control required" placeholder="Invoice Number" aria-describedby="sizing-addon1" value="<?php echo e((string)($getID ?? '')); ?>">
 					</div>
 				</div>
 			</div>
@@ -144,31 +144,31 @@ $mysqli->close();
 							<div class="row">
 								<div class="col-xs-6">
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom copy-input required" name="customer_name" id="customer_name" placeholder="Enter name" tabindex="1" value="<?php echo $customer_name; ?>">
+										<input type="text" class="form-control margin-bottom copy-input required" name="customer_name" id="customer_name" placeholder="Enter name" tabindex="1" value="<?php echo e((string)($customer_name ?? '')); ?>">
 									</div>
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom copy-input required" name="customer_address_1" id="customer_address_1" placeholder="Address 1" tabindex="3" value="<?php echo $customer_address_1; ?>">	
+										<input type="text" class="form-control margin-bottom copy-input required" name="customer_address_1" id="customer_address_1" placeholder="Address 1" tabindex="3" value="<?php echo e((string)($customer_address_1 ?? '')); ?>">	
 									</div>
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom copy-input required" name="customer_town" id="customer_town" placeholder="Town" tabindex="5" value="<?php echo $customer_town; ?>">		
+										<input type="text" class="form-control margin-bottom copy-input required" name="customer_town" id="customer_town" placeholder="Town" tabindex="5" value="<?php echo e((string)($customer_town ?? '')); ?>">		
 									</div>
 									<div class="form-group no-margin-bottom">
-										<input type="text" class="form-control copy-input required" name="customer_postcode" id="customer_postcode" placeholder="Postcode" tabindex="7" value="<?php echo $customer_postcode; ?>">					
+										<input type="text" class="form-control copy-input required" name="customer_postcode" id="customer_postcode" placeholder="Postcode" tabindex="7" value="<?php echo e((string)($customer_postcode ?? '')); ?>">					
 									</div>
 								</div>
 								<div class="col-xs-6">
 									<div class="input-group float-right margin-bottom">
 										<span class="input-group-addon">@</span>
-										<input type="email" class="form-control copy-input required" name="customer_email" id="customer_email" placeholder="E-mail address" aria-describedby="sizing-addon1" tabindex="2" value="<?php echo $customer_email; ?>">
+										<input type="email" class="form-control copy-input required" name="customer_email" id="customer_email" placeholder="E-mail address" aria-describedby="sizing-addon1" tabindex="2" value="<?php echo e((string)($customer_email ?? '')); ?>">
 									</div>
 								    <div class="form-group">
-								    	<input type="text" class="form-control margin-bottom copy-input" name="customer_address_2" id="customer_address_2" placeholder="Address 2" tabindex="4" value="<?php echo $customer_address_2; ?>">
+								    	<input type="text" class="form-control margin-bottom copy-input" name="customer_address_2" id="customer_address_2" placeholder="Address 2" tabindex="4" value="<?php echo e((string)($customer_address_2 ?? '')); ?>">
 								    </div>
 								    <div class="form-group">
-								    	<input type="text" class="form-control margin-bottom copy-input required" name="customer_county" id="customer_county" placeholder="County" tabindex="6" value="<?php echo $customer_county; ?>">
+								    	<input type="text" class="form-control margin-bottom copy-input required" name="customer_county" id="customer_county" placeholder="County" tabindex="6" value="<?php echo e((string)($customer_county ?? '')); ?>">
 								    </div>
 								    <div class="form-group no-margin-bottom">
-								    	<input type="text" class="form-control required" name="customer_phone" id="invoice_phone" placeholder="Phone number" tabindex="8" value="<?php echo $customer_phone; ?>">
+								    	<input type="text" class="form-control required" name="customer_phone" id="invoice_phone" placeholder="Phone number" tabindex="8" value="<?php echo e((string)($customer_phone ?? '')); ?>">
 									</div>
 								</div>
 							</div>
@@ -184,24 +184,24 @@ $mysqli->close();
 							<div class="row">
 								<div class="col-xs-6">
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom required" name="customer_name_ship" id="customer_name_ship" placeholder="Enter name" tabindex="9" value="<?php echo $customer_name_ship; ?>">
+										<input type="text" class="form-control margin-bottom required" name="customer_name_ship" id="customer_name_ship" placeholder="Enter name" tabindex="9" value="<?php echo e((string)($customer_name_ship ?? '')); ?>">
 									</div>
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom" name="customer_address_2_ship" id="customer_address_2_ship" placeholder="Address 2" tabindex="11" value="<?php echo $customer_address_2_ship; ?>">	
+										<input type="text" class="form-control margin-bottom" name="customer_address_2_ship" id="customer_address_2_ship" placeholder="Address 2" tabindex="11" value="<?php echo e((string)($customer_address_2_ship ?? '')); ?>">	
 									</div>
 									<div class="form-group no-margin-bottom">
-										<input type="text" class="form-control required" name="customer_county_ship" id="customer_county_ship" placeholder="County" tabindex="13" value="<?php echo $customer_county_ship; ?>">
+										<input type="text" class="form-control required" name="customer_county_ship" id="customer_county_ship" placeholder="County" tabindex="13" value="<?php echo e((string)($customer_county_ship ?? '')); ?>">
 									</div>
 								</div>
 								<div class="col-xs-6">
 									<div class="form-group">
-								    	<input type="text" class="form-control margin-bottom required" name="customer_address_1_ship" id="customer_address_1_ship" placeholder="Address 1" tabindex="10" value="<?php echo $customer_address_1_ship; ?>">
+								    	<input type="text" class="form-control margin-bottom required" name="customer_address_1_ship" id="customer_address_1_ship" placeholder="Address 1" tabindex="10" value="<?php echo e((string)($customer_address_1_ship ?? '')); ?>">
 									</div>
 									<div class="form-group">
-										<input type="text" class="form-control margin-bottom required" name="customer_town_ship" id="customer_town_ship" placeholder="Town" tabindex="12" value="<?php echo $customer_town_ship; ?>">							
+										<input type="text" class="form-control margin-bottom required" name="customer_town_ship" id="customer_town_ship" placeholder="Town" tabindex="12" value="<?php echo e((string)($customer_town_ship ?? '')); ?>">							
 								    </div>
 								    <div class="form-group no-margin-bottom">
-								    	<input type="text" class="form-control required" name="customer_postcode_ship" id="customer_postcode_ship" placeholder="Postcode" tabindex="14" value="<?php echo $customer_postcode_ship; ?>">
+								    	<input type="text" class="form-control required" name="customer_postcode_ship" id="customer_postcode_ship" placeholder="Postcode" tabindex="14" value="<?php echo e((string)($customer_postcode_ship ?? '')); ?>">
 									</div>
 								</div>
 							</div>
@@ -238,7 +238,9 @@ $mysqli->close();
 
 						// output any connection error
 						if ($mysqli->connect_error) {
-							die('Error : ('.$mysqli->connect_errno .') '. $mysqli->connect_error);
+							error_log('E-billing database connection failed: ' . $mysqli->connect_error);
+		http_response_code(503);
+		exit('Service temporarily unavailable.');
 						}
 
 						// the query
@@ -264,30 +266,30 @@ $mysqli->close();
 						<td>
 							<div class="form-group form-group-sm  no-margin-bottom">
 								<a href="#" class="btn btn-danger btn-xs delete-row"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span></a>
-								<input type="text" class="form-control form-group-sm item-input invoice_product" name="invoice_product[]" placeholder="Enter item title and / or description" value="<?php echo $item_product; ?>">
+								<input type="text" class="form-control form-group-sm item-input invoice_product" name="invoice_product[]" placeholder="Enter item title and / or description" value="<?php echo e((string)($item_product ?? '')); ?>">
 								<p class="item-select">or <a href="#">select an item</a></p>
 							</div>
 						</td>
 						<td class="text-right">
 							<div class="form-group form-group-sm no-margin-bottom">
-								<input type="text" class="form-control invoice_product_qty calculate" name="invoice_product_qty[]" value="<?php echo $item_qty; ?>">
+								<input type="text" class="form-control invoice_product_qty calculate" name="invoice_product_qty[]" value="<?php echo e((string)($item_qty ?? '')); ?>">
 							</div>
 						</td>
 						<td class="text-right">
 							<div class="input-group input-group-sm  no-margin-bottom">
 								<span class="input-group-addon"><?php echo CURRENCY ?></span>
-								<input type="text" class="form-control calculate invoice_product_price required" name="invoice_product_price[]" aria-describedby="sizing-addon1" placeholder="0.00" value="<?php echo $item_price; ?>">
+								<input type="text" class="form-control calculate invoice_product_price required" name="invoice_product_price[]" aria-describedby="sizing-addon1" placeholder="0.00" value="<?php echo e((string)($item_price ?? '')); ?>">
 							</div>
 						</td>
 						<td class="text-right">
 							<div class="form-group form-group-sm  no-margin-bottom">
-								<input type="text" class="form-control calculate" name="invoice_product_discount[]" placeholder="Enter % or value (ex: 10% or 10.50)" value="<?php echo $item_discount; ?>">
+								<input type="text" class="form-control calculate" name="invoice_product_discount[]" placeholder="Enter % or value (ex: 10% or 10.50)" value="<?php echo e((string)($item_discount ?? '')); ?>">
 							</div>
 						</td>
 						<td class="text-right">
 							<div class="input-group input-group-sm">
 								<span class="input-group-addon"><?php echo CURRENCY ?></span>
-								<input type="text" class="form-control calculate-sub" name="invoice_product_sub[]" id="invoice_product_sub" aria-describedby="sizing-addon1" value="<?php echo $item_subtotal; ?>" disabled>
+								<input type="text" class="form-control calculate-sub" name="invoice_product_sub[]" id="invoice_product_sub" aria-describedby="sizing-addon1" value="<?php echo e((string)($item_subtotal ?? '')); ?>" disabled>
 							</div>
 						</td>
 					</tr>
@@ -297,7 +299,7 @@ $mysqli->close();
 			<div id="invoice_totals" class="padding-right row text-right">
 				<div class="col-xs-6">
 					<div class="input-group form-group-sm textarea no-margin-bottom">
-						<textarea class-"form-control" name="invoice_notes" placeholder="Please enter any order notes here."><?php echo $invoice_notes; ?></textarea>
+						<textarea class-"form-control" name="invoice_notes" placeholder="Please enter any order notes here."><?php echo e((string)($invoice_notes ?? '')); ?></textarea>
 					</div>
 				</div>
 				<div class="col-xs-6 no-padding-right">
@@ -306,8 +308,8 @@ $mysqli->close();
 							<strong>Sub Total:</strong>
 						</div>
 						<div class="col-xs-3">
-							<?php echo CURRENCY ?><span class="invoice-sub-total"> <?php echo $invoice_subtotal; ?></span>
-							<input type="hidden" name="invoice_subtotal" id="invoice_subtotal" value="<?php echo $invoice_subtotal; ?>">
+							<?php echo CURRENCY ?><span class="invoice-sub-total"> <?php echo e((string)($invoice_subtotal ?? '')); ?></span>
+							<input type="hidden" name="invoice_subtotal" id="invoice_subtotal" value="<?php echo e((string)($invoice_subtotal ?? '')); ?>">
 						</div>
 					</div>
 					<div class="row">
@@ -315,8 +317,8 @@ $mysqli->close();
 							<strong>Discount:</strong>
 						</div>
 						<div class="col-xs-3">
-							<?php echo CURRENCY ?><span class="invoice-discount"> <?php echo $invoice_discount; ?></span>
-							<input type="hidden" name="invoice_discount" id="invoice_discount" value="<?php echo $invoice_discount; ?>">
+							<?php echo CURRENCY ?><span class="invoice-discount"> <?php echo e((string)($invoice_discount ?? '')); ?></span>
+							<input type="hidden" name="invoice_discount" id="invoice_discount" value="<?php echo e((string)($invoice_discount ?? '')); ?>">
 						</div>
 					</div>
 					<div class="row">
@@ -326,7 +328,7 @@ $mysqli->close();
 						<div class="col-xs-3">
 							<div class="input-group input-group-sm">
 								<span class="input-group-addon"><?php echo CURRENCY ?></span>
-								<input type="text" class="form-control calculate shipping" name="invoice_shipping" aria-describedby="sizing-addon1" placeholder="0.00" value="<?php echo $invoice_shipping; ?>">
+								<input type="text" class="form-control calculate shipping" name="invoice_shipping" aria-describedby="sizing-addon1" placeholder="0.00" value="<?php echo e((string)($invoice_shipping ?? '')); ?>">
 							</div>
 						</div>
 					</div>
@@ -336,8 +338,8 @@ $mysqli->close();
 							<strong>TAX/VAT:</strong>
 						</div>
 						<div class="col-xs-3">
-							<?php echo CURRENCY ?><span class="invoice-vat" data-enable-vat="<?php echo ENABLE_VAT ?>" data-vat-rate="<?php echo VAT_RATE ?>" data-vat-method="<?php echo VAT_INCLUDED ?>"><?php echo $invoice_vat; ?></span>
-							<input type="hidden" name="invoice_vat" id="invoice_vat" value="<?php echo $invoice_vat; ?>">
+							<?php echo CURRENCY ?><span class="invoice-vat" data-enable-vat="<?php echo ENABLE_VAT ?>" data-vat-rate="<?php echo VAT_RATE ?>" data-vat-method="<?php echo VAT_INCLUDED ?>"><?php echo e((string)($invoice_vat ?? '')); ?></span>
+							<input type="hidden" name="invoice_vat" id="invoice_vat" value="<?php echo e((string)($invoice_vat ?? '')); ?>">
 						</div>
 					</div>
 					<?php } ?>
@@ -346,8 +348,8 @@ $mysqli->close();
 							<strong>Total:</strong>
 						</div>
 						<div class="col-xs-3">
-							<?php echo CURRENCY ?><span class="invoice-total"> <?php echo $invoice_total; ?></span>
-							<input type="hidden" name="invoice_total" id="invoice_total" value="<?php echo $invoice_total; ?>">
+							<?php echo CURRENCY ?><span class="invoice-total"> <?php echo e((string)($invoice_total ?? '')); ?></span>
+							<input type="hidden" name="invoice_total" id="invoice_total" value="<?php echo e((string)($invoice_total ?? '')); ?>">
 						</div>
 					</div>
 				</div>

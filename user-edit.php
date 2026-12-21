@@ -4,17 +4,20 @@
 include('header.php');
 include('functions.php');
 
-$getID = $_GET['id'];
+$getID = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$getID || $getID < 1) { http_response_code(400); exit('Invalid user identifier.'); }
 
 // output any connection error
 if ($mysqli->connect_error) {
-	die('Error : ('.$mysqli->connect_errno .') '. $mysqli->connect_error);
+	error_log('E-billing database connection failed: ' . $mysqli->connect_error);
+		http_response_code(503);
+		exit('Service temporarily unavailable.');
 }
 
-// the query
-$query = "SELECT * FROM users WHERE id = '" . $mysqli->real_escape_string($getID) . "'";
-
-$result = mysqli_query($mysqli, $query);
+$stmt = $mysqli->prepare('SELECT name, username, email, phone FROM users WHERE id = ?');
+$stmt->bind_param('i', $getID);
+$stmt->execute();
+$result = $stmt->get_result();
 
 // mysqli select query
 if($result) {
@@ -28,6 +31,7 @@ if($result) {
 }
 
 /* close connection */
+if (isset($stmt)) { $stmt->close(); }
 $mysqli->close();
 
 ?>
@@ -44,27 +48,27 @@ $mysqli->close();
 	<div class="col-xs-12">
 		<div class="panel panel-default">
 			<div class="panel-heading">
-				<h4>Editing User (<?php echo $getID; ?>)</h4>
+				<h4>Editing User (<?php echo e((string)($getID ?? '')); ?>)</h4>
 			</div>
 			<div class="panel-body form-group form-group-sm">
 				<form method="post" id="update_user">
 					<input type="hidden" name="action" value="update_user">
-					<input type="hidden" name="id" value="<?php echo $getID; ?>">
+					<input type="hidden" name="id" value="<?php echo e((string)($getID ?? '')); ?>">
 
 					<div class="row">
 						<div class="col-xs-4">
-							<input type="text" class="form-control margin-bottom required" name="name" placeholder="Name" value="<?php echo $name; ?>">
+							<input type="text" class="form-control margin-bottom required" name="name" placeholder="Name" value="<?php echo e((string)($name ?? '')); ?>">
 						</div>
 						<div class="col-xs-4">
-							<input type="text" class="form-control margin-bottom required" name="username" placeholder="Enter username" value="<?php echo $username; ?>">
+							<input type="text" class="form-control margin-bottom required" name="username" placeholder="Enter username" value="<?php echo e((string)($username ?? '')); ?>">
 						</div>
 						<div class="col-xs-4">
-							<input type="text" class="form-control margin-bottom required" name="email" placeholder="Enter user's email address" value="<?php echo $email; ?>">
+							<input type="text" class="form-control margin-bottom required" name="email" placeholder="Enter user's email address" value="<?php echo e((string)($email ?? '')); ?>">
 						</div>
 					</div>
 					<div class="row">
 						<div class="col-xs-4">
-							<input type="text" class="form-control" name="phone" placeholder="Enter user's phone number" value="<?php echo $phone; ?>">
+							<input type="text" class="form-control" name="phone" placeholder="Enter user's phone number" value="<?php echo e((string)($phone ?? '')); ?>">
 						</div>
 						<div class="col-xs-4">
 							<input type="password" class="form-control required" name="password" id="password" placeholder="Enter user's new password, if left empty it won't change.">
