@@ -1,7 +1,8 @@
 <?php
 
 
-include_once("includes/config.php");
+require_once __DIR__ . "/includes/config.php";
+require_once __DIR__ . "/includes/security.php";
 
 // get invoice list
 function getInvoices() {
